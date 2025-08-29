@@ -1,0 +1,716 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="./sproject_html.xsl"?>
+<!DOCTYPE sproject SYSTEM "sproject.dtd">
+<sproject>
+    <course database="Oracle" version="11">
+        <cname>Databázové systémy</cname>
+            <code>BI-DBS.21</code>
+            <semester>B222</semester>
+            <seminar>Středa 9:15, Lichý týden, paralelka 1245091879105</seminar>
+    </course>
+        <author>
+            <aname>Tomáš Peterka</aname>
+            <uname>petert13</uname>
+            <email>petert13@fit.cvut.cz</email>
+        </author>
+    <content>
+        <declaration>I declare that I have developed my semestral work independently. All the sources I used are listed in the section References.</declaration>
+            <title>Investice do světa šachu</title>
+        <description>
+            <title>Popis</title>
+                    <para>Nejmenovaná sázková kancelář se rozhodla investovat do odvětví profesionálního šachu. Jejich plán je podpořit (sponzorovat) co možná nejúspěšnější hráče součastnosti. To jak moc jsou úspěšní chce posuzovat podle 2 hlavních faktorů: úspěchy hráčů na mistrovstvích světa konaná za posledních několik let a to jak moc jsou hráči populární v digitálním světě (sociální sítě). Dala nám tedy za úkol zanalyzovat všechna mistrovství světa v šachu konaná za posledních několik let  a vytvořit databázi obsahující informace o konkrétních hráčích (včetně počtu sledujících na sociálních sítích) a jejich uspěších v těchto turnajích.</para>
+                    <para></para>
+                    <para>Protože nás zajímají současně nejúspěšnější **hráči** budeme databázi tvořit z  turnajů mistrovství světa (dále zkratíme pouze na **turnaj**/turnaje) z let 2008 až 2021 (výsledky starších turnajů by už nemusely odpovídat nynějším dovednostem hráčů). U každého tunaje navíc zaevidujeme v jakém **městě** se daný rok konal.</para>
+                    <para>O každém  hráči uvedeme základní informace jako je *jméno, příjmení, věk* a z jakého **státu** pochází.  Podle věku pak hráče přiřadíme do různých **věkových kategorií**: junior, (do 20 let) medior (21 až 60 let) a senior (61 let a víc). Dále si ještě evidujeme **listinu**, ve které se dozvíme *umístění* daného hráče v konkrétním turnaji.</para>
+                    <para></para>
+                    <para>Avšak úspěchy v turnajích nejsou jediným měřítkem &quot;úspěšnosti&quot; hráče, v dnešní době je také důležité jak moc je hráč populární. V naší databázi tedy také budeme uvádět *počet sledujících* hráče jakožto sumu všech sledujících na jeho nejsilnější platformě/sociální síti (**twitch**, **twitter**, **instagram**). Blíže nás bude zajímat právě ta nesledovanější **platforma** hráče. Pokud má nejvíce sledujících na twitchy, uvedeme navíc počet odstreamovanych hodin, pokud na twitteru uvedeme počet zveřejněných tweetů a pokud na instagramu uvedeme počet instagramových příspěvků. Každému hráči pak ještě přiřadíme míru **popularity**  vzhledem k počtu sledujících na všech jeho sociálních sítích které má: neznámý (0 - 5000) , mírně populární (5001 - 50 000) stredně populární (50 001 - 500 000) a vysoce populární (500 001 a víc).</para>
+                    <para></para>
+                    <para>K tomu všemu nás společnost požádala abychom uvedli jakými firmami jsou hráči sponzorováni (**sponzor**) a do jakých **odvětví** tito sponzoři spadají (například pokud je hráč sponzorovnán jinou sázkovou kanceláří, ta naše ho dále ani nebude kontaktovat).</para>
+        </description>
+        <data_model>
+            <title>Conceptual schema</title>
+            <dm_picture>
+                <mediaobject>
+                    <imageobject>
+                        <imagedata fileref="conceptual_schema.png"/>
+                    </imageobject>
+                </mediaobject>
+            </dm_picture>
+            <dm_discussion>
+                        <para>Smyčka: **hrac** -&gt; **listina** (spojovací tabulka) -&gt; **turnaj** -&gt; **mesto** -&gt; **stat** -&gt; **hrac**</para>
+                        <para>Hráč může pocházet z jiného státu, než ve kterém se konal turnaj, ve kterém hrál.</para>
+            </dm_discussion>
+        </data_model>
+        <relational_model>
+            <title>Relační schema</title>
+            <rm_picture>
+                <mediaobject>
+                    <imageobject>
+                        <imagedata fileref="relational_schema.png"/>
+                    </imageobject>
+                </mediaobject>
+            </rm_picture>
+        </relational_model>
+        <queries>
+            <title>Dotazy</title>
+            <dotazy>
+                    <dotaz dotaz_id="D1">
+                        <popis_dotazu>
+                                <para>Vypiš jména, a případně i přezdívky (nepovinný atribut), hráčů co skončili alespoň jednou v top 4.</para>
+                        </popis_dotazu>
+                            <sql>select distinct jmeno, prezdivka from
+hrac natural join listina
+where umisteni &lt;= 4</sql>
+                    </dotaz>
+                    <dotaz dotaz_id="D2">
+                        <popis_dotazu>
+                                <para>Vypiš přijmění a jméno hráče jehož nejpopulárnější sociální síť je twitter a zároveň je sponzorován firmou z odvětví sportu</para>
+                        </popis_dotazu>
+                            <relacni_algebra>{hrac*twitter}[prijmeni, jmeno]
+∩
+{hrac*sponzor_hrac[sponzor_hrac.id_sponzor = sponzor.id_sponzor]sponzor[sponzor.id_odvetvi = odvetvi.id_odvetvi]odvetvi}(odvetvi.nazev = &apos;sport&apos;)
+[prijmeni, jmeno]</relacni_algebra>
+                            <sql>(
+select prijmeni, jmeno from
+hrac natural join twitter
+)
+intersect
+(
+select prijmeni, jmeno from
+hrac natural join sponzor_hrac join sponzor using (id_sponzor) join odvetvi on sponzor.id_odvetvi = odvetvi.id_odvetvi
+where odvetvi.nazev = &apos;sport&apos;
+)</sql>
+                    </dotaz>
+                    <dotaz dotaz_id="D3">
+                        <popis_dotazu>
+                                <para>Vypiš id a jméno hráčů který byli 3. nejvícekrát.</para>
+                        </popis_dotazu>
+                            <sql>select id_hrac, jmeno from
+(select id_hrac, jmeno, count(id_hrac) as pocet_id from
+hrac natural join listina
+where umisteni = 3
+group by id_hrac, jmeno
+-- seskupuji podle id_hrace a spocitam si kolik stejnych id melo umisteni 3.
+) R1
+where pocet_id = (select max(pocet_id) from (select count(id_hrac) as pocet_id from
+hrac natural join listina
+where umisteni = 3
+group by id_hrac) R2)
+;
+-- me zajima jaky hrac byl 3. nejvice krat tedy vyberu pouze maximalni hodnoty pocet_id</sql>
+                    </dotaz>
+                    <dotaz dotaz_id="D4">
+                        <popis_dotazu>
+                                <para>Vypiš názvy všech turnajů co se konali ve Londýně.</para>
+                        </popis_dotazu>
+                            <relacni_algebra>{mesto[turnaj.id_mesto = mesto.id_mesto]turnaj}(mesto.nazev = &apos;Londýn&apos;)[turnaj.nazev -&gt; nazev_turnaje]</relacni_algebra>
+                            <sql>select turnaj.nazev as nazev_turnaje from
+turnaj join mesto using(id_mesto)
+where mesto.nazev = &apos;Londýn&apos;</sql>
+                    </dotaz>
+                    <dotaz dotaz_id="D5">
+                        <popis_dotazu>
+                                <para>Vypiš hráče, co se účastinili všech ročníků turnajů.
+(Vypiš hráče, pro které neexistuje turnaj, ke kterému neexistuje listina s daným hráčem)</para>
+                        </popis_dotazu>
+                            <relacni_algebra>{listina[id_hrac, id_turnaj]÷turnaj[id_turnaj]}*&gt;hrac
+</relacni_algebra>
+                            <sql>select * from hrac where not exists (
+ select * from turnaj where not exists (
+  select * from listina where hrac.id_hrac = listina.id_hrac and 
+  turnaj.id_turnaj = listina.id_turnaj
+  -- musím vztáhnout na vybraného hráče a turnaj
+ )
+);
+</sql>
+                    </dotaz>
+                    <dotaz dotaz_id="D6">
+                        <popis_dotazu>
+                                <para>Vypiš názvy všech sponzorů co jsou v odvětví hazardu. Sloupec se musi jmenovat &apos;nazev_sponzora&apos;.</para>
+                        </popis_dotazu>
+                            <relacni_algebra>{odvetvi(nazev = &apos;hazard&apos;)[sponzor.id_odvetvi = odvetvi.id_odvetvi]sponzor}[sponzor.nazev -&gt; nazev_sponzora]</relacni_algebra>
+                            <sql>select sponzor.nazev as nazev_sponzora from
+sponzor join odvetvi using (id_odvetvi)
+where odvetvi.nazev = &apos;hazard&apos;
+-- order by nazev_sponzora</sql>
+                    </dotaz>
+                    <dotaz dotaz_id="D7">
+                        <popis_dotazu>
+                                <para>Vypiš jména všech hráčů, jejichž nejdominantnější sociální síť je twitch.</para>
+                        </popis_dotazu>
+                            <relacni_algebra>{twitch*hrac}[jmeno]</relacni_algebra>
+                            <sql>select jmeno from
+twitch natural join hrac</sql>
+                    </dotaz>
+                    <dotaz dotaz_id="D8">
+                        <popis_dotazu>
+                                <para>Vypiš id a přijmení všech hráčů co se zůčastnili turnaje pouze v roce 2016 a nikdy jindy.</para>
+                        </popis_dotazu>
+                            <relacni_algebra>{turnaj*listina*hrac}[id_hrac, prijmeni]
+\
+{turnaj(rocnik != 2016)*listina*hrac}[id_hrac, prijmeni]</relacni_algebra>
+                            <sql>select id_hrac, prijmeni from turnaj natural join listina natural join hrac
+except
+select id_hrac, prijmeni from turnaj natural join listina natural join hrac
+where rocnik!=2016;
+
+
+</sql>
+                    </dotaz>
+                    <dotaz dotaz_id="D9">
+                        <popis_dotazu>
+                                <para>Vypiš id, jména a příjmení všech hráčů věkové kategorie kategorie junior.</para>
+                        </popis_dotazu>
+                            <relacni_algebra>{hrac*vekova_kategorie(vekova_skupina = &apos;junior&apos;)}[id_hrac, jmeno, prijmeni]</relacni_algebra>
+                            <sql>select id_hrac, jmeno, prijmeni from
+hrac natural join vekova_kategorie where
+vekova_skupina = &apos;junior&apos;</sql>
+                    </dotaz>
+                    <dotaz dotaz_id="D10">
+                        <popis_dotazu>
+                                <para>Vypiš jména věk hráčů, kteří jsou sponzorování firmou  Apple nebo Nike.
+(sjednocení)</para>
+                        </popis_dotazu>
+                            <relacni_algebra>{hrac*sponzor_hrac*sponzor(nazev = &apos;Apple&apos; ∨ nazev= &apos;Nike&apos;)}[jmeno, vek]</relacni_algebra>
+                            <sql>(
+select jmeno, vek from
+hrac natural join sponzor_hrac join sponzor using (id_sponzor)
+where nazev = &apos;Apple&apos;
+)
+union
+(
+select jmeno, vek from
+hrac natural join sponzor_hrac join sponzor using (id_sponzor)
+where nazev = &apos;Nike&apos;
+)</sql>
+                    </dotaz>
+                    <dotaz dotaz_id="D11">
+                        <popis_dotazu>
+                                <para>Vypiš hráče, kteří nejsou nikým sponzorováni.</para>
+                        </popis_dotazu>
+                            <relacni_algebra>sponzor_hrac!*&gt;hrac</relacni_algebra>
+                            <sql>select * from hrac
+except
+select h.* from
+hrac h join sponzor_hrac s on (h.id_hrac = s.id_hrac)</sql>
+                    </dotaz>
+                    <dotaz dotaz_id="D12">
+                        <popis_dotazu>
+                                <para>Vypiš hráče, který se nikdy nezúčastnili turnaje.</para>
+                        </popis_dotazu>
+                            <sql>-- not exists
+select * from hrac
+where not exists (select * from listina where listina.id_hrac = hrac.id_hrac);
+-- množinový rozdíl
+select * from hrac
+except
+select hrac.* from hrac join listina using(id_hrac);
+-- not in
+select * from hrac
+where id_hrac not in (select id_hrac from listina)</sql>
+                    </dotaz>
+                    <dotaz dotaz_id="D13">
+                        <popis_dotazu>
+                                <para>Kontrola páteho dotazu kategorie D1.
+(Vypiš hráče, co se účastinili všech ročníků turnajů.)</para>
+                        </popis_dotazu>
+                            <sql>select * from turnaj
+except
+select * from turnaj where exists(
+    -- vybíráme takové listiny ve kterých se hráč obejvil (tedy měli by to byt všechny)
+    select * from listina where id_hrac =
+    -- upravený D1 dotaz
+    (select id_hrac from hrac where not exists (
+        select * from turnaj where not exists (
+            select * from listina where hrac.id_hrac = listina.id_hrac and 
+  turnaj.id_turnaj = listina.id_turnaj
+  )
+ )
+)
+);
+</sql>
+                    </dotaz>
+                    <dotaz dotaz_id="D14">
+                        <popis_dotazu>
+                                <para>Kolik by bylo zapotřebí listin, kdyby se každý hráč zůčastnil každého turnaje  jednou?</para>
+                        </popis_dotazu>
+                            <sql>select count(*) from hrac cross join turnaj;</sql>
+                    </dotaz>
+                    <dotaz dotaz_id="D15">
+                        <popis_dotazu>
+                                <para>Pokud se hráč zůčastnil turnaje, vypiš jeho id, jméno a nejlepší umístění.</para>
+                        </popis_dotazu>
+                            <sql>-- agr + group by
+select id_hrac, jmeno, min(umisteni) as nejlepsi
+from listina join hrac using(id_hrac)
+group by id_hrac, jmeno;
+
+-- agr + vnoreny dotaz v klauzuli select
+select distinct id_hrac, jmeno, (select min(umisteni) as nejlepsi from listina 
+where listina.id_hrac = hrac.id_hrac) from hrac join listina using (id_hrac);
+
+/*
+select distinct id_hrac, jmeno, (select min(umisteni) as nejlepsi from listina 
+where listina.id_hrac = hrac.id_hrac) from hrac;
+-&gt; toto vypise i hrace co vubec turnaj nehral a necha u nej nejlepsi umisteni prazdne
+*/
+</sql>
+                    </dotaz>
+                    <dotaz dotaz_id="D16">
+                        <popis_dotazu>
+                                <para>Pokud se hráč zůčastnil turnaje, vypiš jeho jméno, nejhorší umístění a počet sponzorů, ale jen pokud má alespoň 2 sponzory a přezdívku. Výpis seřaď vzestupně podle jména.</para>
+                        </popis_dotazu>
+                            <sql>-- agr + group by + having
+select jmeno, max(umisteni) as nejhorsi_umisteni, count(distinct sponzor_hrac.id_sponzor) as pocet_sponzoru
+from listina join hrac using(id_hrac) join sponzor_hrac using(id_hrac)
+where prezdivka is not null
+group by id_hrac, jmeno
+having count(distinct sponzor_hrac.id_sponzor) &gt;= 2
+-- nemuzeme pouzit where, protoze sloupec pocet_sponzoru neni realne v tabulce, je vytcoren diky agr funkci
+order by jmeno;
+</sql>
+                    </dotaz>
+                    <dotaz dotaz_id="D17">
+                        <popis_dotazu>
+                                <para>Vypiš id, jméno, věk a všechna umístnění všech hráčů, pokud se nezůčastnili tunraje umístění = 0. Výpis seřaď podle jména a pak podle umístění, vzestupně.</para>
+                        </popis_dotazu>
+                            <sql>select hrac.id_hrac,  jmeno, vek, COALESCE(umisteni, &apos;0&apos;) as umisteni
+from hrac left join listina on (hrac.id_hrac = listina.id_hrac)
+         -- nutně zobrazí všechny hráče, i když nehráli turnaj
+order by jmeno, umisteni
+</sql>
+                    </dotaz>
+                    <dotaz dotaz_id="D18">
+                        <popis_dotazu>
+                                <para>Vypiš všechny hráče, co jsou sponzorováni sponzory z odvětví hazardu a spadají do věkové kategorie &apos;medior&apos;.</para>
+                        </popis_dotazu>
+                            <relacni_algebra>odvetvi(nazev = &apos;hazard&apos;)[odvetvi.id_odvetvi = sponzor.id_odvetvi]sponzor*sponzor_hrac*&gt;hrac</relacni_algebra>
+                            <sql>select hrac.* from
+hrac natural join sponzor_hrac join sponzor using(id_sponzor) join odvetvi using (id_odvetvi)
+where vekova_skupina = &apos;medior&apos; and odvetvi.nazev = &apos;hazard&apos;</sql>
+                    </dotaz>
+                    <dotaz dotaz_id="D19">
+                        <popis_dotazu>
+                                <para>Vypiš jména všech hráčů a názvy všech sponzorů včetně vztahu sponzorství.</para>
+                        </popis_dotazu>
+                            <sql>select jmeno, nazev from
+sponzor_hrac full outer join hrac using (id_hrac) full outer join sponzor using (id_sponzor);</sql>
+                    </dotaz>
+                    <dotaz dotaz_id="D20">
+                        <popis_dotazu>
+                                <para>Vyber všechny hráče. Pak vytvoř pohled neznamy_hraci který bude osbahovat pouze neznámé hráče. Tento pohled zobraz.</para>
+                        </popis_dotazu>
+                            <sql>select * from hrac;
+
+create or replace view neznamy_hraci as (
+select * from hrac
+where mira_popularity = &apos;neznámý&apos;
+) with check option; -- pri praci nad timto pohledem nedovilíme menit miru
+                     -- popularity
+
+select * from neznamy_hraci;
+drop view neznamy_hraci; -- úklid
+
+</sql>
+                    </dotaz>
+                    <dotaz dotaz_id="D21">
+                        <popis_dotazu>
+                                <para>Vypiš id hráče co se nezůčastnil žádného turnaje a pak ho vymaž.</para>
+                        </popis_dotazu>
+                            <sql>select id_hrac from hrac where id_hrac not in (select id_hrac from listina);
+begin;
+delete from hrac where id_hrac in (select id_hrac from hrac where id_hrac not in (select id_hrac from listina));
+                               -- zde by slo pouzit &apos;=&apos; protoze vytup mame pouze jeden
+select id_hrac from hrac;   
+rollback; -- zmenu chceme pouze pro tento dotaz</sql>
+                    </dotaz>
+                    <dotaz dotaz_id="D22">
+                        <popis_dotazu>
+                                <para>Všem hráčům co se nezůčastnili žádného turnaje, zvedni počet sledujících o 1234.  Vypiš jméno hráčů a jejich počet sledujících před a po změně.</para>
+                        </popis_dotazu>
+                            <sql>select jmeno, pocet_sledujicich from hrac;
+begin;
+update hrac set pocet_sledujicich = pocet_sledujicich + 1234
+where id_hrac in (select id_hrac from hrac where id_hrac not in (select id_hrac from listina));
+select jmeno, pocet_sledujicich from hrac;
+rollback;</sql>
+                    </dotaz>
+                    <dotaz dotaz_id="D23">
+                        <popis_dotazu>
+                                <para>Magnus &quot;The Goat&quot; Carlsen ziskal nového sponzora Google. Vložme tuto skutečnost do databáze.</para>
+                        </popis_dotazu>
+                            <sql>begin;
+select * from sponzor_hrac;
+
+INSERT INTO sponzor_hrac (id_sponzor, id_hrac)
+select distinct (select id_sponzor from sponzor where nazev = &apos;Google&apos;),
+(select id_hrac from hrac where jmeno = &apos;Magnus&apos; and prijmeni = &apos;Carlsen&apos; and prezdivka = &apos;The GOAT&apos;)
+                                        --předpokládáme že žádný hráč nemá stejné jméno, příjmení i přzdívku
+from hrac natural join sponzor_hrac;
+
+select * from sponzor_hrac;
+rollback;
+
+select (select id_sponzor from sponzor where nazev = &apos;Google&apos;),
+(select id_hrac from hrac where jmeno = &apos;Magnus&apos; and prijmeni = &apos;Carlsen&apos; and prezdivka = &apos;The GOAT&apos;);
+
+/*
+-- simple ukázka funkce serial typu (vlkádáme nové odvětví, serial se automaticky inkrementuje)
+begin;
+select * from odvetvi;
+INSERT INTO odvetvi (nazev) SELECT &apos;film&apos;;
+-- diky serial typu nemusime resit sekvenci
+select * from odvetvi;
+rollback;
+*/</sql>
+                    </dotaz>
+                    <dotaz dotaz_id="D24">
+                        <popis_dotazu>
+                                <para>Vypiš id a jména hráčů s mírou popularity &apos;vysoce popularni&apos;. Dále vypiš id a jména hráčů s více než 500 000 počtem sledujících. Výsledek by měl být stejný.</para>
+                        </popis_dotazu>
+                            <sql>select id_hrac, jmeno from hrac
+where mira_popularity = &apos;vysoce populární&apos;;
+
+select id_hrac, jmeno from hrac
+where pocet_sledujicich &gt; 500000;</sql>
+                    </dotaz>
+                    <dotaz dotaz_id="D25">
+                        <popis_dotazu>
+                                <para>Vypiš id, jmeno a vek hrace jehoz nejsledovanější platforma není ani twitch ani twitter ani instagram.</para>
+                        </popis_dotazu>
+                            <sql>(
+select id_hrac, jmeno, vek from hrac
+)
+except
+(
+select id_hrac, jmeno, vek from
+hrac natural join twitch
+union
+select id_hrac, jmeno, vek from
+hrac natural join twitter
+union
+select id_hrac, jmeno, vek from
+hrac natural join instagram
+)</sql>
+                    </dotaz>
+            </dotazy>
+            <pokryti_dotazu>
+                        <radek>
+                            <kategorie>A</kategorie>
+                            <odkazy>
+                                    <link url="#D1">D1</link>
+                                    <link url="#D2">D2</link>
+                                    <link url="#D3">D3</link>
+                                    <link url="#D4">D4</link>
+                                    <link url="#D6">D6</link>
+                                    <link url="#D7">D7</link>
+                                    <link url="#D9">D9</link>
+                                    <link url="#D10">D10</link>
+                                    <link url="#D11">D11</link>
+                                    <link url="#D15">D15</link>
+                                    <link url="#D16">D16</link>
+                                    <link url="#D17">D17</link>
+                                    <link url="#D18">D18</link>
+                                    <link url="#D19">D19</link>
+                                    <link url="#D23">D23</link>
+                                    <link url="#D25">D25</link>
+                            </odkazy>
+                            <kategorie_popis>A - Pozitivní dotaz nad spojením alespoň dvou tabulek</kategorie_popis>
+                        </radek>
+                        <radek>
+                            <kategorie>AR</kategorie>
+                            <odkazy>
+                                    <link url="#D2">D2</link>
+                                    <link url="#D4">D4</link>
+                                    <link url="#D6">D6</link>
+                                    <link url="#D7">D7</link>
+                                    <link url="#D9">D9</link>
+                                    <link url="#D10">D10</link>
+                                    <link url="#D11">D11</link>
+                                    <link url="#D18">D18</link>
+                            </odkazy>
+                            <kategorie_popis>A (RA) - Pozitivní dotaz nad spojením alespoň dvou tabulek</kategorie_popis>
+                        </radek>
+                        <radek>
+                            <kategorie>B</kategorie>
+                            <odkazy>
+                                    <link url="#D11">D11</link>
+                                    <link url="#D12">D12</link>
+                            </odkazy>
+                            <kategorie_popis>B - Negativní dotaz nad spojením alespoň dvou tabulek</kategorie_popis>
+                        </radek>
+                        <radek>
+                            <kategorie>BR</kategorie>
+                            <odkazy>
+                                    <link url="#D11">D11</link>
+                            </odkazy>
+                            <kategorie_popis>B (RA) - Negativní dotaz nad spojením alespoň dvou tabulek</kategorie_popis>
+                        </radek>
+                        <radek>
+                            <kategorie>C</kategorie>
+                            <odkazy>
+                                    <link url="#D8">D8</link>
+                            </odkazy>
+                            <kategorie_popis>C - Vyber ty, kteří mají vztah POUZE k ...</kategorie_popis>
+                        </radek>
+                        <radek>
+                            <kategorie>D1</kategorie>
+                            <odkazy>
+                                    <link url="#D5">D5</link>
+                            </odkazy>
+                            <kategorie_popis>D1 - Vyber ty, kteří/které jsou ve vztahu se všemi - dotaz s univerzální kvantifikací</kategorie_popis>
+                        </radek>
+                        <radek>
+                            <kategorie>D2</kategorie>
+                            <odkazy>
+                                    <link url="#D13">D13</link>
+                            </odkazy>
+                            <kategorie_popis>D2 - Kontrola výsledku dotazu z kategorie D1</kategorie_popis>
+                        </radek>
+                        <radek>
+                            <kategorie>F1</kategorie>
+                            <odkazy>
+                                    <link url="#D2">D2</link>
+                                    <link url="#D11">D11</link>
+                            </odkazy>
+                            <kategorie_popis>F1 - JOIN ON</kategorie_popis>
+                        </radek>
+                        <radek>
+                            <kategorie>F2</kategorie>
+                            <odkazy>
+                                    <link url="#D1">D1</link>
+                                    <link url="#D2">D2</link>
+                                    <link url="#D3">D3</link>
+                                    <link url="#D4">D4</link>
+                                    <link url="#D6">D6</link>
+                                    <link url="#D7">D7</link>
+                                    <link url="#D8">D8</link>
+                                    <link url="#D9">D9</link>
+                                    <link url="#D10">D10</link>
+                                    <link url="#D12">D12</link>
+                                    <link url="#D15">D15</link>
+                                    <link url="#D16">D16</link>
+                                    <link url="#D18">D18</link>
+                                    <link url="#D19">D19</link>
+                                    <link url="#D23">D23</link>
+                                    <link url="#D25">D25</link>
+                            </odkazy>
+                            <kategorie_popis>F2 - NATURAL JOIN|JOIN USING</kategorie_popis>
+                        </radek>
+                        <radek>
+                            <kategorie>F2R</kategorie>
+                            <odkazy>
+                                    <link url="#D2">D2</link>
+                                    <link url="#D4">D4</link>
+                                    <link url="#D6">D6</link>
+                                    <link url="#D7">D7</link>
+                                    <link url="#D8">D8</link>
+                                    <link url="#D9">D9</link>
+                                    <link url="#D10">D10</link>
+                                    <link url="#D18">D18</link>
+                            </odkazy>
+                            <kategorie_popis>F2 (RA) - NATURAL JOIN|JOIN USING</kategorie_popis>
+                        </radek>
+                        <radek>
+                            <kategorie>F3</kategorie>
+                            <odkazy>
+                                    <link url="#D14">D14</link>
+                            </odkazy>
+                            <kategorie_popis>F3 - CROSS JOIN</kategorie_popis>
+                        </radek>
+                        <radek>
+                            <kategorie>F4</kategorie>
+                            <odkazy>
+                                    <link url="#D17">D17</link>
+                            </odkazy>
+                            <kategorie_popis>F4 - LEFT|RIGHT OUTER JOIN</kategorie_popis>
+                        </radek>
+                        <radek>
+                            <kategorie>F5</kategorie>
+                            <odkazy>
+                                    <link url="#D19">D19</link>
+                            </odkazy>
+                            <kategorie_popis>F5 - FULL (OUTER) JOIN</kategorie_popis>
+                        </radek>
+                        <radek>
+                            <kategorie>G1</kategorie>
+                            <odkazy>
+                                    <link url="#D3">D3</link>
+                                    <link url="#D5">D5</link>
+                                    <link url="#D12">D12</link>
+                                    <link url="#D13">D13</link>
+                                    <link url="#D21">D21</link>
+                                    <link url="#D22">D22</link>
+                            </odkazy>
+                            <kategorie_popis>G1 - Vnořený dotaz v klauzuli WHERE</kategorie_popis>
+                        </radek>
+                        <radek>
+                            <kategorie>G1R</kategorie>
+                            <odkazy>
+                                    <link url="#D5">D5</link>
+                            </odkazy>
+                            <kategorie_popis>G1 (RA) - Vnořený dotaz v klauzuli WHERE</kategorie_popis>
+                        </radek>
+                        <radek>
+                            <kategorie>G2</kategorie>
+                            <odkazy>
+                                    <link url="#D3">D3</link>
+                            </odkazy>
+                            <kategorie_popis>G2 - Vnořený dotaz v klauzuli FROM</kategorie_popis>
+                        </radek>
+                        <radek>
+                            <kategorie>G3</kategorie>
+                            <odkazy>
+                                    <link url="#D15">D15</link>
+                                    <link url="#D23">D23</link>
+                            </odkazy>
+                            <kategorie_popis>G3 - Vnořený dotaz v klauzuli SELECT</kategorie_popis>
+                        </radek>
+                        <radek>
+                            <kategorie>G4</kategorie>
+                            <odkazy>
+                                    <link url="#D5">D5</link>
+                                    <link url="#D12">D12</link>
+                                    <link url="#D13">D13</link>
+                            </odkazy>
+                            <kategorie_popis>G4 - Vztažený vnořený dotaz (EXISTS, NOT EXISTS)</kategorie_popis>
+                        </radek>
+                        <radek>
+                            <kategorie>G4R</kategorie>
+                            <odkazy>
+                                    <link url="#D5">D5</link>
+                            </odkazy>
+                            <kategorie_popis>G4 (RA) - Vztažený vnořený dotaz (EXISTS, NOT EXISTS)</kategorie_popis>
+                        </radek>
+                        <radek>
+                            <kategorie>H1</kategorie>
+                            <odkazy>
+                                    <link url="#D10">D10</link>
+                                    <link url="#D25">D25</link>
+                            </odkazy>
+                            <kategorie_popis>H1 - Množinové sjednocení - UNION</kategorie_popis>
+                        </radek>
+                        <radek>
+                            <kategorie>H1R</kategorie>
+                            <odkazy>
+                                    <link url="#D10">D10</link>
+                            </odkazy>
+                            <kategorie_popis>H1 (RA) - Množinové sjednocení - UNION</kategorie_popis>
+                        </radek>
+                        <radek>
+                            <kategorie>H2</kategorie>
+                            <odkazy>
+                                    <link url="#D8">D8</link>
+                                    <link url="#D11">D11</link>
+                                    <link url="#D12">D12</link>
+                                    <link url="#D13">D13</link>
+                                    <link url="#D25">D25</link>
+                            </odkazy>
+                            <kategorie_popis>H2 - Množinový rozdíl - MINUS nebo EXCEPT</kategorie_popis>
+                        </radek>
+                        <radek>
+                            <kategorie>H2R</kategorie>
+                            <odkazy>
+                                    <link url="#D8">D8</link>
+                                    <link url="#D11">D11</link>
+                            </odkazy>
+                            <kategorie_popis>H2 (RA) - Množinový rozdíl - MINUS nebo EXCEPT</kategorie_popis>
+                        </radek>
+                        <radek>
+                            <kategorie>H3</kategorie>
+                            <odkazy>
+                                    <link url="#D2">D2</link>
+                            </odkazy>
+                            <kategorie_popis>H3 - Množinový průnik - INTERSECT</kategorie_popis>
+                        </radek>
+                        <radek>
+                            <kategorie>I1</kategorie>
+                            <odkazy>
+                                    <link url="#D3">D3</link>
+                                    <link url="#D14">D14</link>
+                                    <link url="#D15">D15</link>
+                                    <link url="#D16">D16</link>
+                            </odkazy>
+                            <kategorie_popis>I1 - Agregační funkce (count|sum|min|max|avg)</kategorie_popis>
+                        </radek>
+                        <radek>
+                            <kategorie>I2</kategorie>
+                            <odkazy>
+                                    <link url="#D3">D3</link>
+                                    <link url="#D15">D15</link>
+                                    <link url="#D16">D16</link>
+                            </odkazy>
+                            <kategorie_popis>I2 - Agregační funkce nad seskupenými řádky - GROUP BY (HAVING)</kategorie_popis>
+                        </radek>
+                        <radek>
+                            <kategorie>J</kategorie>
+                            <odkazy>
+                                    <link url="#D12">D12</link>
+                            </odkazy>
+                            <kategorie_popis>J - Stejný dotaz ve třech různých formulacích SQL</kategorie_popis>
+                        </radek>
+                        <radek>
+                            <kategorie>K</kategorie>
+                            <odkazy>
+                                    <link url="#D16">D16</link>
+                            </odkazy>
+                            <kategorie_popis>K - Všechny klauzule v 1 dotazu - SELECT FROM WHERE GROUP BY HAVING ORDER BY</kategorie_popis>
+                        </radek>
+                        <radek>
+                            <kategorie>L</kategorie>
+                            <odkazy>
+                                    <link url="#D20">D20</link>
+                            </odkazy>
+                            <kategorie_popis>L - VIEW</kategorie_popis>
+                        </radek>
+                        <radek>
+                            <kategorie>M</kategorie>
+                            <odkazy>
+                                    <link url="#D20">D20</link>
+                            </odkazy>
+                            <kategorie_popis>M - Dotaz nad pohledem</kategorie_popis>
+                        </radek>
+                        <radek>
+                            <kategorie>N</kategorie>
+                            <odkazy>
+                                    <link url="#D23">D23</link>
+                            </odkazy>
+                            <kategorie_popis>N - INSERT, který vloží do některé tabulky množinu řádků, které jsou vybrány dotazem z vybraných tabulek (příkaz INSERT, ve kterém je klauzule VALUES nahrazena vnořeným poddotazem.</kategorie_popis>
+                        </radek>
+                        <radek>
+                            <kategorie>O</kategorie>
+                            <odkazy>
+                                    <link url="#D22">D22</link>
+                            </odkazy>
+                            <kategorie_popis>O - UPDATE s vnořeným SELECT příkazem</kategorie_popis>
+                        </radek>
+                        <radek>
+                            <kategorie>P</kategorie>
+                            <odkazy>
+                                    <link url="#D21">D21</link>
+                            </odkazy>
+                            <kategorie_popis>P - DELETE s vnořeným SELECT příkazem</kategorie_popis>
+                        </radek>
+            </pokryti_dotazu>
+        </queries>
+        <scripts>
+            <title>Scripts</title>
+            <para>
+                <link url="./create.sql">create.sql</link>
+            </para>
+            <para>
+                <link url="./insert.sql">insert.sql</link>
+            </para>
+        </scripts>
+        <conclussions>
+            <title>Závěr</title>
+                    <para>Ačkoliv jsem s databázemi pracoval poprvé, semestrální práce se mi díky přednáškám a proseminářům zpracovávala dobře. Oproti ostatním předmětům se mi líbilo, že nás semestrálka nutila se učit spíše průběžně než, v krátký časový úsek před testem.</para>
+        </conclussions>
+        <references>
+            <title>Zdroje</title>
+                    <para>[1] Stránky předmětu BI-DBS - https://courses.fit.cvut.cz</para>
+                    <para>[2] Nová verze &quot;vzorové&quot; semestrální práce umístěná na adrese: https://users.fit.cvut.cz/~hunkajir/dbs/main.xml#D24</para>
+                    <para>[3] ChatGPT (pro insert některých dat)</para>
+        </references>
+    </content>
+</sproject>
